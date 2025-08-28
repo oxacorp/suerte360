@@ -1,0 +1,158 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Modelo de Cliente
+model Cliente {
+  id              String   @id @default(cuid())
+  nombre          String
+  telefono        String
+  cedula          String   @unique
+  email           String?
+  fechaCreacion   DateTime @default(now())
+  ultimaParticipacion DateTime?
+  activo          Boolean  @default(true)
+  compras         Compra[]
+  participaciones ParticipacionRuleta[]
+  
+  @@map("clientes")
+}
+
+// Modelo de Sucursal
+model Sucursal {
+  id        String  @id @default(cuid())
+  nombre    String
+  direccion String
+  telefono  String?
+  activa    Boolean @default(true)
+  compras   Compra[]
+  
+  @@map("sucursales")
+}
+
+// Modelo de Compra
+model Compra {
+  id                String      @id @default(cuid())
+  codigo            String      @unique
+  valor             Float
+  canal             CanalCompra
+  clienteId         String
+  sucursalId        String?
+  fechaCreacion     DateTime    @default(now())
+  verificada        Boolean     @default(false)
+  fechaVerificacion DateTime?
+  
+  cliente   Cliente   @relation(fields: [clienteId], references: [id])
+  sucursal  Sucursal? @relation(fields: [sucursalId], references: [id])
+  
+  @@map("compras")
+}
+
+// Modelo de Producto de Ruleta
+model ProductoRuleta {
+  id               String                @id @default(cuid())
+  nombre           String
+  tipo             TipoProducto
+  descripcion      String?
+  valor            Float?                @default(0)
+  activo           Boolean               @default(true)
+  probabilidad     Float                 @default(1.0) // 1.0 = 100%
+  color            String                @default("#FF0000")
+  fechaCreacion    DateTime              @default(now())
+  participaciones  ParticipacionRuleta[]
+  
+  @@map("productos_ruleta")
+}
+
+// Modelo de Participación en Ruleta
+model ParticipacionRuleta {
+  id             String         @id @default(cuid())
+  clienteId      String?
+  productoId     String
+  codigoUsado    String?
+  fechaParticipacion DateTime   @default(now())
+  ganado         Boolean        @default(false)
+  reclamado      Boolean        @default(false)
+  fechaReclamo   DateTime?
+  
+  cliente  Cliente?       @relation(fields: [clienteId], references: [id])
+  producto ProductoRuleta @relation(fields: [productoId], references: [id])
+  
+  @@map("participaciones_ruleta")
+}
+
+// Modelo de Códigos de Compra Válidos
+model CodigoCompraValido {
+  id            String   @id @default(cuid())
+  codigo        String   @unique
+  fechaCreacion DateTime @default(now())
+  utilizado     Boolean  @default(false)
+  fechaUso      DateTime?
+  clienteId     String?
+  
+  @@map("codigos_compra_validos")
+}
+
+// Modelo de Código Diario
+model CodigoCompraDiario {
+  id             String   @id @default(cuid())
+  codigo         String   @unique
+  fecha          DateTime @default(now())
+  activo         Boolean  @default(true)
+  fechaCreacion  DateTime @default(now())
+  creadoPor      String   @default("admin")
+  
+  @@map("codigos_compra_diarios")
+}
+
+// Modelo de Configuración del Sorteo
+model ConfiguracionSorteo {
+  id                     String   @id @default(cuid())
+  tituloSorteo           String   @default("¡Gran Sorteo Sorteo 360!")
+  nombreSorteo           String   @default("Gran Sorteo Anual")
+  nombreMarca            String   @default("SORTEO 360")
+  logoUrl                String   @default("/images/LotteryLogo.jpg")
+  fechaInicioSorteo      DateTime @default(now())
+  fechaFinSorteo         DateTime
+  fechaValidezSorteo     DateTime
+  premioNavidenoTitulo   String   @default("Premio Principal")
+  premioNavidenoDesc     String   @default("El cliente que acumule el mayor número de compras durante el período establecido se llevará el premio principal")
+  premiosIncluidos       String   @default("Premio Principal,Segundo Premio,Tercer Premio")
+  fechaEntregaPremio     DateTime
+  sorteoActivo           Boolean  @default(true)
+  montoMinimoCompra      Float    @default(15.0)
+  fechaActualizacion     DateTime @updatedAt
+  actualizadoPor         String   @default("admin")
+  
+  @@map("configuracion_sorteo")
+}
+
+// Modelo de Configuración de Administrador
+model ConfiguracionAdmin {
+  id                 String   @id @default(cuid())
+  usuario            String   @default("admin")
+  password           String
+  fechaCreacion      DateTime @default(now())
+  fechaActualizacion DateTime @updatedAt
+  
+  @@map("configuracion_admin")
+}
+
+// Enumeraciones
+enum CanalCompra {
+  WHATSAPP
+  SUCURSAL
+  ONLINE
+}
+
+enum TipoProducto {
+  PRODUCTO
+  DESCUENTO
+  CUPON
+  PUNTOS
+}

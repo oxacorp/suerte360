@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/images/Lottery.jpg" type="image/png">
+  <title>Sorteo 360 - Plataforma de Sorteos y Premios</title>
+  <meta name="description" content="Plataforma completa de sorteos y premios para empresas. Registra clientes, compras y participa en nuestra ruleta virtual." />
+  <meta name="author" content="Sorteo 360" />
+
+  <meta property="og:title" content="Sorteo 360 - Plataforma de Sorteos y Premios" />
+  <meta property="og:description" content="Plataforma completa de sorteos y premios para empresas. Registra clientes, compras y participa en nuestra ruleta virtual." />
+  <meta property="og:type" content="website" />
+
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
+</html>
